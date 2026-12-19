@@ -1,0 +1,29 @@
+# Example user unit: one bot process per WhatsApp account.
+#
+#   mkdir -p ~/.config/wa-agent-gateway ~/.config/systemd/user
+#   cp examples/systemd/account.env.example ~/.config/wa-agent-gateway/main.env
+#   chmod 600 ~/.config/wa-agent-gateway/main.env    # it holds the database password
+#   cp examples/systemd/wa-agent-gateway@.service ~/.config/systemd/user/
+#   systemctl --user enable --now wa-agent-gateway@main
+#
+# Before the first start, with the same variables loaded (set -a; . ~/.config/wa-agent-gateway/main.env; set +a):
+#   wa-agent-gateway migrate                  # once per database and schema
+#   wa-agent-gateway link --account main      # interactive, with the phone at hand
+[Unit]
+Description=wa-agent-gateway bot (%i)
+# No network ordering (a user manager has no network-online.target): without network the bot retries the WhatsApp connection itself, and if it cannot reach the database at start it exits and Restart=on-failure starts it again.
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/wa-agent-gateway/%i.env
+# wa-agent-gateway must be on the PATH of the user manager; otherwise write its absolute path.
+ExecStart=/usr/bin/env wa-agent-gateway start --account %i
+Restart=on-failure
+# Downloaded media and the session files are private data: owner-only by default.
+UMask=0077
+RestartSec=10
+# stop() waits for a send that already started (typing can take up to 15 s).
+TimeoutStopSec=90
+
+[Install]
+WantedBy=default.target
