@@ -1,0 +1,562 @@
+{
+  "tables": {
+    "wa_chats": {
+      "columns": [
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default": "CURRENT_TIMESTAMP",
+          "generated": null
+        },
+        {
+          "name": "is_group",
+          "type": "boolean",
+          "not_null": true,
+          "default": "false",
+          "generated": null
+        },
+        {
+          "name": "jid",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "last_message_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "lid",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "wa_chats_pkey",
+          "definition": "PRIMARY KEY (slug, jid)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_wa_chats_name_trgm",
+          "definition": "CREATE INDEX idx_wa_chats_name_trgm ON {{schema}}.wa_chats USING gin (name gin_trgm_ops)"
+        },
+        {
+          "name": "idx_wa_chats_phone_trgm",
+          "definition": "CREATE INDEX idx_wa_chats_phone_trgm ON {{schema}}.wa_chats USING gin (phone gin_trgm_ops)"
+        },
+        {
+          "name": "wa_chats_pkey",
+          "definition": "CREATE UNIQUE INDEX wa_chats_pkey ON {{schema}}.wa_chats USING btree (slug, jid)"
+        },
+        {
+          "name": "wa_chats_slug_lid_idx",
+          "definition": "CREATE INDEX wa_chats_slug_lid_idx ON {{schema}}.wa_chats USING btree (slug, lid)"
+        }
+      ]
+    },
+    "wa_events": {
+      "columns": [
+        {
+          "name": "chat_jid",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default": "CURRENT_TIMESTAMP",
+          "generated": null
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "not_null": true,
+          "default": "nextval('wa_events_id_seq'::regclass)",
+          "generated": null
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "wa_events_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_wa_events_slug_type",
+          "definition": "CREATE INDEX idx_wa_events_slug_type ON {{schema}}.wa_events USING btree (slug, type, created_at)"
+        },
+        {
+          "name": "wa_events_pkey",
+          "definition": "CREATE UNIQUE INDEX wa_events_pkey ON {{schema}}.wa_events USING btree (id)"
+        }
+      ]
+    },
+    "wa_messages": {
+      "columns": [
+        {
+          "name": "audio",
+          "type": "bytea",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "chat_jid",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default": "CURRENT_TIMESTAMP",
+          "generated": null
+        },
+        {
+          "name": "edited_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "edits",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "filename",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "from_me",
+          "type": "boolean",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "id",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "media_attempts",
+          "type": "integer",
+          "not_null": true,
+          "default": "0",
+          "generated": null
+        },
+        {
+          "name": "media_error",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "media_next_try_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "media_path",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "media_status",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "mime",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "raw",
+          "type": "jsonb",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "search",
+          "type": "tsvector",
+          "not_null": false,
+          "default": null,
+          "generated": "to_tsvector('{{search_config}}'::regconfig, ((((((COALESCE(body, ''::text) || ' '::text) || COALESCE(translate(filename, '._-'::text, '   '::text), ''::text)) || ' '::text) || COALESCE((transcription_a ->> 'text'::text), ''::text)) || ' '::text) || COALESCE((transcription_b ->> 'text'::text), ''::text)))"
+        },
+        {
+          "name": "sender_jid",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "sender_name",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "size",
+          "type": "bigint",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "transcription_a",
+          "type": "jsonb",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "transcription_a_attempts",
+          "type": "integer",
+          "not_null": true,
+          "default": "0",
+          "generated": null
+        },
+        {
+          "name": "transcription_a_error",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "transcription_a_next_try_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "transcription_b",
+          "type": "jsonb",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "transcription_b_attempts",
+          "type": "integer",
+          "not_null": true,
+          "default": "0",
+          "generated": null
+        },
+        {
+          "name": "transcription_b_error",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "transcription_b_next_try_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "transcription_lease_until",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "ts",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "wa_messages_media_status_check",
+          "definition": "CHECK (((media_status IS NULL) OR (media_status = ANY (ARRAY['pending'::text, 'downloaded'::text, 'failed_permanent'::text, 'failed_retryable'::text]))))"
+        },
+        {
+          "name": "wa_messages_pkey",
+          "definition": "PRIMARY KEY (slug, chat_jid, id, from_me)"
+        },
+        {
+          "name": "wa_messages_transcription_text_check",
+          "definition": "CHECK ((((transcription_a IS NULL) OR (btrim((transcription_a ->> 'text'::text)) <> ''::text)) AND ((transcription_b IS NULL) OR (btrim((transcription_b ->> 'text'::text)) <> ''::text))))"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_wa_messages_chat_ts",
+          "definition": "CREATE INDEX idx_wa_messages_chat_ts ON {{schema}}.wa_messages USING btree (slug, chat_jid, ts)"
+        },
+        {
+          "name": "idx_wa_messages_id",
+          "definition": "CREATE INDEX idx_wa_messages_id ON {{schema}}.wa_messages USING btree (slug, id)"
+        },
+        {
+          "name": "idx_wa_messages_media_queue",
+          "definition": "CREATE INDEX idx_wa_messages_media_queue ON {{schema}}.wa_messages USING btree (slug, media_next_try_at) WHERE (media_status = ANY (ARRAY['pending'::text, 'failed_retryable'::text]))"
+        },
+        {
+          "name": "idx_wa_messages_search",
+          "definition": "CREATE INDEX idx_wa_messages_search ON {{schema}}.wa_messages USING gin (search)"
+        },
+        {
+          "name": "idx_wa_messages_transcription_queue",
+          "definition": "CREATE INDEX idx_wa_messages_transcription_queue ON {{schema}}.wa_messages USING btree (slug, ts DESC) WHERE ((audio IS NOT NULL) AND ((transcription_a IS NULL) OR (transcription_b IS NULL)))"
+        },
+        {
+          "name": "wa_messages_pkey",
+          "definition": "CREATE UNIQUE INDEX wa_messages_pkey ON {{schema}}.wa_messages USING btree (slug, chat_jid, id, from_me)"
+        }
+      ]
+    },
+    "wa_outbox": {
+      "columns": [
+        {
+          "name": "body",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "chat_jid",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "error",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "filename",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "media_path",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "message_id",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "mime",
+          "type": "text",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "not_before",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default": "CURRENT_TIMESTAMP",
+          "generated": null
+        },
+        {
+          "name": "request_id",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "not_null": true,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default": null,
+          "generated": null
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "not_null": true,
+          "default": "'pending'::text",
+          "generated": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "wa_outbox_pkey",
+          "definition": "PRIMARY KEY (slug, request_id)"
+        },
+        {
+          "name": "wa_outbox_slug_message_id_unique",
+          "definition": "UNIQUE (slug, message_id)"
+        },
+        {
+          "name": "wa_outbox_state_check",
+          "definition": "CHECK ((state = ANY (ARRAY['pending'::text, 'sending'::text, 'sent'::text, 'uncertain'::text, 'expired'::text, 'cancelled'::text, 'failed'::text])))"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "wa_outbox_pending",
+          "definition": "CREATE INDEX wa_outbox_pending ON {{schema}}.wa_outbox USING btree (slug, created_at) WHERE (state = 'pending'::text)"
+        },
+        {
+          "name": "wa_outbox_pkey",
+          "definition": "CREATE UNIQUE INDEX wa_outbox_pkey ON {{schema}}.wa_outbox USING btree (slug, request_id)"
+        },
+        {
+          "name": "wa_outbox_slug_message_id_unique",
+          "definition": "CREATE UNIQUE INDEX wa_outbox_slug_message_id_unique ON {{schema}}.wa_outbox USING btree (slug, message_id)"
+        }
+      ]
+    }
+  }
+}
