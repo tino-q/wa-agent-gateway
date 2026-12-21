@@ -183,6 +183,14 @@ describe('createBot', () => {
     await running.stop();
     expect(pendingTimers()).toBe(0);
     expect(sockets).toHaveLength(1);
+    // The bot writes its connection events without waiting for them: let both
+    // land here, or they fall into the next test after its clean-up.
+    await vi.waitFor(async () => {
+      const written = await db('wa_events')
+        .where({ slug: SLUG })
+        .whereIn('type', ['connected', 'disconnected']);
+      expect(written).toHaveLength(2);
+    });
   });
 
   it('starts with the search configuration of the column; with another it rejects with no intervals or socket', async () => {
