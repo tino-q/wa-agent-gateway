@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import knex, { type Knex } from 'knex';
-import { resolveChat, statusReport } from './queries.ts';
+import { isFileType, resolveChat, statusReport } from './queries.ts';
 import { testDbConnection } from './test-db.ts';
 
 let db: Knex;
@@ -50,6 +50,13 @@ beforeEach(async () => {
       is_group: false
     }
   ]);
+});
+
+describe('isFileType', () => {
+  it('accepts the file types and nothing an object inherits', () => {
+    expect(['pdf', 'img', 'audio', 'video', 'doc'].every(isFileType)).toBe(true);
+    expect(['constructor', 'toString', '__proto__', ''].some(isFileType)).toBe(false);
+  });
 });
 
 describe('resolveChat', () => {

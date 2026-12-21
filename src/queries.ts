@@ -291,7 +291,7 @@ export async function searchMessages(
 }
 
 export function isFileType(value: string): value is FileType {
-  return value in TYPE_FILTERS;
+  return Object.hasOwn(TYPE_FILTERS, value);
 }
 
 export interface FileFilters extends SearchFilters {
