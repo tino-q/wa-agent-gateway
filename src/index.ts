@@ -35,10 +35,15 @@ export type { SchemaExtras, TableItem } from './schema/compare.ts';
 export {
   listChats,
   findChats,
+  resolveChat,
   chatMessages,
   searchMessages,
   messagesSince,
   listFiles,
+  isFileType,
+  findMessage,
+  lastMessageAt,
+  audioTarget,
   statusReport,
   type ChatSummary,
   type ChatCoverage,
@@ -52,14 +57,19 @@ export {
   type StoredTranscription,
   type SyncCounter
 } from './queries.ts';
+export { isGroupJid, jidPhone } from './mapping.ts';
 
 // Sending.
 export {
   enqueueSend,
+  enqueueText,
   outgoingStatus,
   waitForOutcome,
+  MIN_SEND_GAP_MS,
   type BeforeDispatch,
+  type EnqueueInput,
   type Outgoing,
+  type OutgoingFile,
   type SendContext,
   type SendRequest
 } from './outbox.ts';
@@ -70,6 +80,9 @@ export { requeueMedia } from './store.ts';
 export { audioBackfill, type BackfillDeps, type BackfillProgress, type BackfillSummary } from './audio-backfill.ts';
 export {
   transcribeOnDemand,
+  unavailableReason,
+  TRANSCRIPTION_MAX_ATTEMPTS,
+  type Exhausted,
   type JobOutcome,
   type OnDemandDeps,
   type OnDemandResult,
@@ -91,8 +104,24 @@ export { whisperHttpTranscriber, WhisperHttpError, type WhisperHttpOptions } fro
 // Errors.
 export { CoreError, type CoreErrorCode, type CoreErrorDetails } from './errors.ts';
 
-// The command line, to embed it.
+// The command line: to embed it, or to build another one that reads arguments the same way.
 export { runCli, usage, type CliDeps } from './cli.ts';
+export { parseFlags, parseSince, type Flags } from './args.ts';
+
+// Writing the archive directly: for an importer of messages that did not arrive
+// through the bot, and for a host that logs its own events.
+export { mapMessage, type MapContext, type Mapped, type MessageRow, type SkipReason } from './mapping.ts';
+export {
+  upsertChat,
+  insertMessage,
+  markEdited,
+  markRevoked,
+  logEvent,
+  type ChatUpsert,
+  type EventType,
+  type MessageKey,
+  type WaEvent
+} from './store.ts';
 
 // Demo data.
 export { seedDemo, type DemoOptions, type DemoSummary } from './demo.ts';

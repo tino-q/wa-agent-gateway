@@ -8,5 +8,5 @@
     "declarationMap": false
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/test-db.ts", "src/fake-transcribers.ts"]
+  "exclude": ["src/**/*.test.ts", "src/test-db.ts"]
 }

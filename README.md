@@ -35,7 +35,7 @@ The package is not on npm yet. Install it from a release tarball, or build the t
 # from a checkout
 npm ci
 npm run build
-npm pack                      # writes wa-agent-gateway-0.1.0.tgz
+npm pack                      # writes wa-agent-gateway-0.2.0.tgz
 
 # in the project that will use it (Node 22 or newer)
 npm install <release tarball> knex pg
@@ -420,6 +420,20 @@ process.once('SIGTERM', () => {
 ```
 
 In the library the account is passed as `account` in `CoreConfig` but as `slug` in the query functions and in `SendRequest`. `createBot` opens nothing: `start()` checks the text-search configuration and connects. `stop()` does not close the database or end the process: that is the host's job. `runCli(argv, deps)` runs the CLI's commands against a database you opened and returns the exit code without touching the process.
+
+### Building on top of it
+
+The main entry also exports the pieces a host needs to put its own command line, its own queue of sends or its own importer on the same tables. They are the functions the bundled CLI and the bot use.
+
+| For | Exports | Notes |
+|---|---|---|
+| Finding a chat or a message | `resolveChat`, `findMessage`, `audioTarget`, `lastMessageAt`, `isFileType`, `isGroupJid`, `jidPhone` | `resolveChat` takes a phone, a name or one of your aliases and throws `ambiguous_chat` with the candidates instead of picking one. `jidPhone` returns `null` for a `@lid` id: its digits are not a phone |
+| Queueing a send from code | `enqueueText`, `MIN_SEND_GAP_MS` | `enqueueText` takes a target already resolved (a phone or a group JID), an optional `notBefore`, and an attachment that is already a file under the media folder (`media_path` is relative to it): nothing is copied. It validates and deduplicates like `enqueueSend`, which is the one for a request typed by a person. `MIN_SEND_GAP_MS` is the gap the bot keeps between two sends of an account |
+| Transcription | `unavailableReason`, `TRANSCRIPTION_MAX_ATTEMPTS` | Whether a transcriber says it cannot run now, and how many attempts each model gets per audio |
+| Reading arguments | `parseFlags`, `parseSince` | The same `--name value` and `--since 30d` parsing as the bundled CLI |
+| Writing the archive | `mapMessage`, `upsertChat`, `insertMessage`, `markEdited`, `markRevoked`, `logEvent` | For an importer of messages that did not arrive through the bot. `mapMessage` decides what a raw Baileys message becomes and writes nothing; `insertMessage` ignores a message already stored. `logEvent` adds a row to `wa_events`, with your own event types if you name them |
+
+`wa-agent-gateway/testing` is a second entry for a host's tests. It runs one step at a time what the bot runs on its own: `dispatchNext` (one send of the queue, through the `send` function you pass), `ingestMessage` (one incoming message), `claimNextTranscription` and `transcribeJob` (one audio), plus `fakeTranscribers` and `failing`, which never call a service. It is not meant for production code and can change between versions.
 
 ## CLI reference
 
