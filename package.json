@@ -1,6 +1,6 @@
 {
   "name": "wa-agent-gateway",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Keeps a searchable Postgres archive of your WhatsApp conversations and gives AI agents a controlled way to read it and send replies.",
   "license": "MIT",
   "author": "Martín Queija",
@@ -43,7 +43,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "baileys": "7.0.0-rc14",
+    "baileys": "7.0.2",
     "qrcode-terminal": "^0.12.0"
   },
   "peerDependencies": {

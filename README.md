@@ -35,7 +35,7 @@ The package is not on npm yet. Install it from a release tarball, or build the t
 # from a checkout
 npm ci
 npm run build
-npm pack                      # writes wa-agent-gateway-0.2.0.tgz
+npm pack                      # writes wa-agent-gateway-0.2.1.tgz
 
 # in the project that will use it (Node 22 or newer)
 npm install <release tarball> knex pg
